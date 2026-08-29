@@ -22,6 +22,22 @@ In this lab, your team builds two GitHub Actions workflows: a CI pipeline that b
 - GitHub repository with Write access for all team members
 - Access to GitHub Container Registry (ghcr.io)
 
+### Pulling This Week's Starter Content Into Your Team Repo
+
+This repo (`inet4031-week06`) is instructor-provided starter/reference content for Week 6, not something you clone standalone. Pull only what you need into your team's single repo. The System Admin leads this step.
+
+```bash
+git clone https://github.com/INET4031-Labs/inet4031-week06.git temp-week06
+rm -rf temp-week06/.git
+cp -r temp-week06/docs/. docs/
+cp temp-week06/scripts/check-week6.sh scripts/
+rm -rf temp-week06
+```
+
+> **Why remove `temp-week06/.git` before copying anything in?** If you skip that step, you'd end up with a second, independent Git repository nested inside your team's repository. Git would track your team repo but ignore everything inside `temp-week06`, so none of the starter files would actually show up when you check `git status`.
+
+`.github/workflows/ci.yml` and `.github/workflows/scheduled-maintenance.yml` are **not** provided as files to pull -- you write both yourself below, following the steps. `docs/` merges into your repo's root-level `docs/`.
+
 ---
 
 ### Part 1: CI Pipeline for Docker Build and Push
@@ -97,7 +113,7 @@ git push origin main
 
 **Step 4.** Navigate to the Actions tab on your GitHub repository. Wait for the workflow run triggered by your push to complete. If it fails, check the error output and fix.
 
-**Discussion (add to Google Doc):** The workflow triggers on both push to main and on pull requests. What is the difference between these two triggers in terms of when your team gets feedback?
+**Discussion (add to Google Doc):** The workflow triggers on both push to main and on pull requests. What is the difference between these two triggers in terms of when your team gets feedback? What would happen to your team's workflow if CI only ran on pushes to main - what is the cost of finding a broken build after merge? Your CI pipeline builds a Docker image but does not run automated tests on the application code. What would you add to make CI provide stronger guarantees before a push to main?
 
 ---
 
@@ -107,6 +123,8 @@ git push origin main
 
 > **Enterprise Pattern:** Workflow secrets are injected at runtime by GitHub. They are never printed in logs, inaccessible to forked repositories by default, and encrypted at rest.
 
+**Discussion (add to Google Doc):** Secrets stored in GitHub are never printed in logs. Is this foolproof? What would a security-conscious team do in addition to relying on GitHub's secret masking?
+
 **Step 6.** Configure branch protection for `main`. Navigate to Settings > Branches > Add rule.
 
 - Branch name pattern: `main`
@@ -115,6 +133,8 @@ git push origin main
 - Add the `build-and-push` status check
 - Enable: "Require branches to be up to date before merging"
 - Save the rule.
+
+**Discussion (add to Google Doc):** Branch protection required CI to pass before merging. Name one case where a team might need to bypass branch protection, and describe what governance controls a larger organization would put in place to prevent abuse.
 
 **Step 7.** Create a new branch and introduce a build failure.
 
@@ -143,6 +163,8 @@ git push origin test/failing-build
 ```
 
 After CI passes, merge the PR on GitHub. Delete the test branch.
+
+**Take a screenshot of the pull request unblocked after CI passes. Add it to your team's Google Doc.**
 
 ---
 
@@ -183,7 +205,11 @@ jobs:
 
 > **Cron syntax:** `0 8 * * 1` means "08:00 UTC every Monday." Five fields: minute, hour, day of month, month, day of week (1 = Monday).
 
+**Discussion (add to Google Doc):** Why did this lab choose GitHub Actions cron syntax instead of a systemd timer running inside your team container?
+
 **Step 11.** Trigger the workflow manually from the Actions tab.
+
+**Take a screenshot of the Scheduled Maintenance workflow run showing success. Add it to your team's Google Doc.**
 
 **Step 12.** Commit the scheduled workflow.
 
@@ -226,6 +252,8 @@ In the Actions tab, confirm the Scheduled Maintenance workflow completed without
 ./scripts/check-week6.sh
 ```
 
+**Take a screenshot of `./scripts/check-week6.sh` passing. Add it to your team's Google Doc.**
+
 ---
 
 ### Deliverables
@@ -236,25 +264,6 @@ In the Actions tab, confirm the Scheduled Maintenance workflow completed without
 - Screenshot of failed CI blocking a merge
 - Screenshot of passing CI after fix
 - `./scripts/check-week6.sh` runs clean
-
-**Screenshot requirements:**
-
-- **Screenshot 1:** PR blocked from merging with failing CI check
-- **Screenshot 2:** PR unblocked after CI passes
-- **Screenshot 3:** Scheduled Maintenance workflow run success
-- **Screenshot 4:** `./scripts/check-week6.sh` passing
-
----
-
-### Reflection Questions (Answer in Google Doc)
-
-1. Your CI runs on both push to main and on PRs. What would happen to your team's workflow if CI only ran on pushes to main? What is the cost of finding a broken build after merge?
-2. The scheduled workflow uses cron syntax. Why did this lab choose GitHub Actions instead of a systemd timer inside the container?
-3. Secrets stored in GitHub are never printed in logs. Is this foolproof? What would a security-conscious team do in addition to relying on GitHub's secret masking?
-4. Branch protection required CI to pass before merging. Name one case where a team might bypass branch protection, and describe what governance controls a larger organization would put in place.
-5. (Extend) Your CI pipeline builds a Docker image but does not run automated tests on the application code. What would you add to make CI provide stronger guarantees before a push to main?
-
----
 
 ---
 
