@@ -270,6 +270,8 @@ In the Actions tab, confirm the Scheduled Maintenance workflow completed without
 
 **Take a screenshot of `./scripts/check-week6.sh` passing. Add it to your team's Google Doc.**
 
+**SCRUM Masters:** Before next week & the start of Sprint 4 with week 7's lab, fill out the sprint-3-retrospective and reflect with your team members on your team's work throughout the last two weeks in Sprint 3.
+
 ---
 
 ### Deliverables
