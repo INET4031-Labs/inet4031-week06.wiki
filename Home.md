@@ -1,6 +1,6 @@
 ﻿## Week 6: GitHub Actions and CI/CD
 
-**Sprint 3 Async | Due before Sprint 3 Review**
+**Sprint 3 | Due before Sprint 3 Review**
 
 ### Overview
 
@@ -125,7 +125,7 @@ git push origin main
 
 **Discussion (add to Google Doc):** Secrets stored in GitHub are never printed in logs. Is this foolproof? What would a security-conscious team do in addition to relying on GitHub's secret masking?
 
-**Step 6.** Configure branch protection for `main`. Navigate to Settings > Branches > Add rule.
+**Step 6.** Configure branch protection for `main`. Navigate to Settings > Branches > Add classic branch protection rule.
 
 - Branch name pattern: `main`
 - Enable: "Require a pull request before merging"
@@ -183,6 +183,9 @@ on:
 jobs:
   weekly-report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
 
     steps:
       - name: Checkout code
@@ -194,10 +197,21 @@ jobs:
           echo "Repository: ${{ github.repository }}"
           echo "Triggered by: ${{ github.event_name }}"
 
+      - name: Compute lowercase image reference
+        id: image
+        run: echo "ref=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/flask-app:latest" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Scan image for critical vulnerabilities
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: 'ghcr.io/${{ github.repository }}/flask-app:latest'
+          image-ref: ${{ steps.image.outputs.ref }}
           format: 'table'
           exit-code: '0'
           severity: 'CRITICAL'
@@ -207,17 +221,17 @@ jobs:
 
 **Discussion (add to Google Doc):** Why did this lab choose GitHub Actions cron syntax instead of a systemd timer running inside your team container?
 
-**Step 11.** Trigger the workflow manually from the Actions tab.
-
-**Take a screenshot of the Scheduled Maintenance workflow run showing success. Add it to your team's Google Doc.**
-
-**Step 12.** Commit the scheduled workflow.
+**Step 11.** Commit the scheduled workflow.
 
 ```bash
 git add .github/
 git commit -m "feat: add weekly scheduled maintenance workflow"
 git push origin main
 ```
+
+**Step 12.** Trigger the workflow manually from the Actions tab.
+
+**Take a screenshot of the Scheduled Maintenance workflow run showing success. Add it to your team's Google Doc.**
 
 ---
 
@@ -247,6 +261,8 @@ Navigate to Settings > Branches. Confirm the `main` rule requires status checks.
 In the Actions tab, confirm the Scheduled Maintenance workflow completed without error when manually triggered.
 
 #### Validation Check: Check Script Passes
+
+**QAs:** While you're running through the validation checks, ensure that you are checking them off in the `qa-report-3.md` file in the docs/ directory of your repository and taking screenshots when necessary to put in your team's Google Docs.
 
 ```bash
 ./scripts/check-week6.sh
