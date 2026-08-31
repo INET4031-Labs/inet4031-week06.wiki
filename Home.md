@@ -248,6 +248,8 @@ Record in your Google Doc under "Week 6 Storage Check."
 
 ### Validation Checks
 
+**QAs:** While you're running through the validation checks, ensure that you are checking them off in the `qa-report-3.md` file in the docs/ directory of your repository and taking screenshots when necessary to put in your team's Google Docs.
+
 #### Validation Check: CI Workflow Passes on main
 
 Navigate to Actions tab. The most recent run on `main` shows a green checkmark.
@@ -261,8 +263,6 @@ Navigate to Settings > Branches. Confirm the `main` rule requires status checks.
 In the Actions tab, confirm the Scheduled Maintenance workflow completed without error when manually triggered.
 
 #### Validation Check: Check Script Passes
-
-**QAs:** While you're running through the validation checks, ensure that you are checking them off in the `qa-report-3.md` file in the docs/ directory of your repository and taking screenshots when necessary to put in your team's Google Docs.
 
 ```bash
 ./scripts/check-week6.sh
