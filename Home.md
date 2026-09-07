@@ -285,3 +285,15 @@ In the Actions tab, confirm the Scheduled Maintenance workflow completed without
 
 ---
 
+### Sprint Backlog: Preparing for Week 7
+
+Before leaving today, the Scrum Master ensures the following tickets are open:
+
+- Create a custom ServiceAccount, Role, and RoleBinding for the Flask deployment
+- Write NetworkPolicies: default-deny plus explicit allows (nginx→flask, flask→postgres, ingress→nginx)
+- Add a SecurityContext to the Flask deployment in infrastructure/flask.tf
+- Add a Trivy image vulnerability scan job to the CI workflow
+- Confirm `tofu plan` shows no drift after all changes are applied
+- Update Google Doc with Week 7 reflections
+
+---
